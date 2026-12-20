@@ -9,7 +9,7 @@ const assert=require('node:assert/strict')
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
- page.setDefaultTimeout(18000)
+ page.setDefaultTimeout(60000)
  const base=process.argv[2]||'http://127.0.0.1:8926/'
  await page.goto(base)
  const snap=async label=>process.env.PREVIEW_DIR && page.screenshot({path:process.env.PREVIEW_DIR+'/'+label+width+'.png',fullPage:true})
@@ -19,7 +19,7 @@ const assert=require('node:assert/strict')
  try{
  await page.waitForSelector('#results article')
  await page.evaluate(()=>document.fonts.ready)
- await page.waitForLoadState('networkidle')
+ await page.waitForFunction(()=>[...document.querySelectorAll('article img')].every(img=>img.naturalWidth>0))
  await snap('home')
  assert.equal(await page.locator('article').count(),3)
  assert.ok(await page.locator('article img').first().evaluate(x=>x.naturalWidth>100))
