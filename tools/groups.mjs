@@ -45,15 +45,22 @@ export function groupMeanings(rows,pairs) {
  const groups=[]
  for (const [pos,gloss,example='',translation=''] of rows) {
    const candidates=parts(gloss)
-   const row=groups.find(([p,g])=>pos===p && (lower(g)===lower(gloss) ||
+   const matches=groups.filter(([p,g])=>pos===p && (lower(g)===lower(gloss) ||
      (g.length+gloss.length<115 && !/[()]/.test(g+gloss) &&
      parts(g).some(a=>candidates.some(b=>related(a,b,pos,pairs))))))
+   const row=matches[0]
    if(!row) groups.push([pos,gloss,example,translation])
    else {
-     const existing=parts(row[1])
-     const extra=gloss.split(/[,;]\s*/).filter(s=>!existing.includes(lower(s)))
-     if(extra.length && lower(row[1])!==lower(gloss))row[1]+=', '+extra.map(s=>s.charAt(0).toLowerCase()+s.slice(1)).join(', ')
-     if(!row[2]&&example){row[2]=example; row[3]=translation}
+     const current=[pos,gloss,example,translation]
+     for(const candidate of [current,...matches.slice(1)]){
+       const [,other,phrase,vi]=candidate
+       const existing=parts(row[1])
+       const extra=other.split(/[,;]\s*/).filter(s=>!existing.includes(lower(s)))
+       if(candidate!==current && row[1].length+extra.join(', ').length>115)continue
+       if(extra.length && lower(row[1])!==lower(other))row[1]+=', '+extra.map(s=>s.charAt(0).toLowerCase()+s.slice(1)).join(', ')
+       if(!row[2]&&phrase){row[2]=phrase;row[3]=vi}
+       if(candidate!==current)groups.splice(groups.indexOf(candidate),1)
+     }
    }
  }
  return groups

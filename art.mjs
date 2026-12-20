@@ -1,4 +1,4 @@
-import {sprites,keywords} from './data/images.mjs'
+import {sprites,keywords,grid} from './data/images.mjs'
 const photos=['forest','feather','candle','book','sea','run','spring','bird','apple','match','sun','soft','balloons']
 const labels=['Rừng cây','Lông vũ','Nến','Sách','Biển','Chạy bộ','Mùa xuân','Chim','Táo','Diêm','Nắng','Lông tơ','Khinh khí cầu']
 const topics=[
@@ -31,8 +31,9 @@ export function picture(id){
  if(!validArt(id))id='3'
  if(Object.hasOwn(photos,id))return '<div class="art"><img loading="lazy" src="./assets/photos/'+photos[id]+'.jpg" alt="'+labels[id]+'"></div>'
  const [i,label]=sprites[id]
- const x=i%12, y=Math.floor(i/12)%12
- return '<div class="art tile t'+(i%5)+'"><span role="img" aria-label="'+label.replaceAll('"','&quot;')+'" style="background-image:url(./assets/emoji-'+Math.floor(i/144)+'.webp);background-position:'+x*100/11+'% '+y*100/11+'%"></span></div>'
+ const step=100/(grid-1), x=i%grid, y=Math.floor(i/grid)%grid
+ const sheet=Math.floor(i/(grid*grid))
+ return '<div class="art tile t'+(i%5)+'"><span role="img" aria-label="'+label.replaceAll('"','&quot;')+'" style="background-size:'+grid*100+'% auto;background-image:url(./assets/emoji-'+sheet+'.webp);background-position:'+x*step+'% '+y*step+'%"></span></div>'
 }
 export function findArt(text,chosen){
  const query=text.trim().toLowerCase()

@@ -18,3 +18,11 @@ test('different grammatical and domain meanings stay apart when grouping close s
  assert.deepEqual(groups.map(r=>r[1]),['Cứng, rắn, rắn chắc, cứng cáp',
   'Khó, khó khăn, gian nan, gian khổ','Hết sức','Bờ (sông)','Bờ (biển)'])
 })
+test('a connecting synonym joins two close groups regardless of source order',()=>{
+ const meanings=['Vui tươi','Hạnh phúc','Vui vẻ']
+ for(const order of [meanings,meanings.slice().reverse()]){
+   const grouped=groupMeanings(order.map(s=>['adj',s]))
+   assert.equal(grouped.length,1)
+   assert.deepEqual(grouped[0][1].toLowerCase().split(', ').sort(),['hạnh phúc','vui tươi','vui vẻ'])
+ }
+})

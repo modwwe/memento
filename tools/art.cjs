@@ -31,7 +31,7 @@ async function build(){
   }
   await sharp({create:{width:size*n,height:size*n,channels:4,background:'#0000'}}).composite(tiles).webp({quality:84}).toFile('assets/emoji-'+a/(n*n)+'.webp')
  }
- fs.writeFileSync('data/images.mjs','export const sprites='+JSON.stringify(index)+'\nexport const keywords='+JSON.stringify(map)+'\n')
+ fs.writeFileSync('data/images.mjs','export const grid='+n+'\nexport const sprites='+JSON.stringify(index)+'\nexport const keywords='+JSON.stringify(map)+'\n')
  console.log(items.length,Object.keys(map).length)
 }
 build()

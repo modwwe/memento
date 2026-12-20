@@ -19,7 +19,7 @@ for await(const line of lines) {
  if(!record[0] && ipa)record[0]=ipa.replace(/^[[/]|[\]/]$/g,'')
  for(const s of senses||[]) {
    const gloss=clean(s.glosses?.at(-1)).replace(/\s*\[từ thế kỷ .+?\]/gi,'').replace(/[.;,]+$/,'').trim()
-   if(!gloss||gloss.length>260||/^(xem |như |viết tắt của $)|[{}<>]|https?:/i.test(gloss))continue
+   if(!gloss||gloss.length>260||/^(xem |như |viết tắt của $|;)|[{}<>]|https?:/i.test(gloss))continue
    const ex=s.examples?.find(e=>e.text&&e.text.length<130&&!/[{}<>]/.test(e.text))
    record[1].push([pos,gloss[0].toUpperCase()+gloss.slice(1),clean(ex?.text),clean(ex?.translation).slice(0,190)])
  }

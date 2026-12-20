@@ -20,3 +20,8 @@ test('the four grades schedule different reviews after reload, without changing 
  const next=queue(imported,dates[2])[0]
  assert.equal(grade(next,3,dates[2]).fsrs.reps,2)
 })
+test('a stale duplicate in the same backup cannot erase an earlier reviewed card',()=>{
+ const c=save([],light,time)[0]
+ const backup=JSON.stringify({version:1,cards:[grade(c,3,time),c]})
+ assert.equal(restore(backup)[0].fsrs.reps,1)
+})

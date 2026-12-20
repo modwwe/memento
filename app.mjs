@@ -9,17 +9,20 @@ const storage='memento.vi.v1'
 let cards=[], days=[], accent='en-US', auto=false, safe=true
 let word='', ipa='', entries=[], max=3, expanded=false, searchId=0, filter='', onlyDue=false
 let front=null, flipped=false, undo=null, toastTimer, view='', words=[], recent=[]
-let stamp=0
+let libraryDue=0
 const now=()=>Date.now()
 $$('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
 const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')
 function notify(text,review=false){
  clearTimeout(toastTimer)
  const el=$('#toast')
+ if(modal.open)modal.append(el)
+ else document.body.append(el)
  el.innerHTML=html(text)+(review?' <a href="#on-tap">Ôn ngay →</a>':'')
  el.hidden=false
  toastTimer=setTimeout(()=>el.hidden=true,3400)
 }
+modal.addEventListener('close',()=>document.body.append($('#toast')))
 function read(){
  try{
   const raw=localStorage.getItem(storage)
@@ -142,13 +145,28 @@ function example(c,translation=false){
 function wordTitle(w,p){
  return '<div class="term"><h2 lang="en">'+html(w)+'</h2>'+phonetic(p)+speaker(w)+'</div>'
 }
+function savedEntries(){
+ const saved=new Map()
+ cards.forEach((card,i)=>{
+   for(const source of card.sources||[])saved.set(source,i)
+ })
+ cards.forEach((card,i)=>saved.set(key(card),i))
+ return saved
+}
 function renderResults(){
- const saved=new Set(cards.flatMap(c=>[key(c),...(c.sources||[])]))
+ const saved=savedEntries()
+ const displayed=new Set()
  const list=expanded?entries:entries.slice(0,max)
  const canMerge=entries.some((c,i)=>!saved.has(key(c))&&entries.slice(i+1).some(d=>c.pos===d.pos&&!saved.has(key(d))))
  results.innerHTML='<div class="row resultHead">'+wordTitle(word,ipa)+(canMerge?'<button class="merge" title="Các nghĩa gần nhau đã được gộp tự động. Bạn có thể gộp thêm." id="combine">'+icon('merge')+'Gộp thêm</button>':'')+'</div>'+
  (entries.length?'<div class="grid">'+list.map((c,i)=>{
-  const exists=saved.has(key(c))
+  const index=saved.get(key(c))
+  const exists=index!==undefined
+  if(exists){
+    if(displayed.has(index))return ''
+    displayed.add(index)
+    c=cards[index]
+  }
   return '<article><div class="pic">'+picture(c.art)+'<button data-custom="'+i+'" class="icon float" aria-label="Đổi hình hoặc sửa nghĩa" title="Đổi hình hoặc sửa nghĩa">'+icon('edit')+'</button></div><div class="body">'+
     badge(c.pos)+'<h3>'+html(c.meaning)+'</h3>'+example(c)+
     '<button class="add '+(exists?'saved':'')+'" data-add="'+i+'" '+(exists?'disabled':'')+'>'+icon(exists?'check':'plus')+(exists?'Đã thêm':'Thêm vào bộ nhớ')+'</button></div></article>'
@@ -194,7 +212,12 @@ document.addEventListener('click',e=>{
  const d=b.dataset
  if(d.say)speak(d.say,b)
  if(d.add!==undefined)addCard(entries[d.add])
- if(d.custom!==undefined)editor(entries[d.custom])
+ if(d.custom!==undefined){
+   const source=entries[d.custom]
+   const index=savedEntries().get(key(source))
+   if(index===undefined)editor(source)
+   else editor(cards[index],index)
+ }
  if(d.edit!==undefined)editor(cards[d.edit],Number(d.edit))
  if(d.grade)rate(Number(d.grade))
 })
@@ -221,6 +244,7 @@ function combine(list){
 }
 function editor(c,index=-1){
  const editing=index>=0
+ const refresh=()=>view==='bo-nho'?library():renderResults()
  let art=c.art
  dialog(editing?'Sửa thẻ':'Tạo thẻ','<form id="editor"><div class="split"><label>Từ tiếng Anh<input required name="word" maxlength="70" value="'+html(c.word)+'"></label><label>Từ loại<select name="pos">'+Object.entries(positions).map(([v,name])=>'<option value="'+v+'" '+(c.pos===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label></div>'+
  '<label>Nghĩa tiếng Việt<textarea name="meaning" maxlength="1500" required>'+html(c.meaning)+'</textarea></label>'+
@@ -237,7 +261,7 @@ function editor(c,index=-1){
  $('#pictures').onclick=e=>{const btn=e.target.closest('button');if(btn){art=btn.dataset.pic;pictures()}}
  if(editing)$('#remove').onclick=()=>{
   dialog('Xóa thẻ?','<p>'+html(c.word)+' · '+html(c.meaning)+'</p><p>Lịch ôn của thẻ này cũng sẽ bị xóa.</p><button class="danger" id="delete">Xác nhận xóa</button>')
-  $('#delete').onclick=()=>{if(persist(cards.filter(x=>x!==c))){modal.close();library();notify('Đã xóa thẻ')}}
+  $('#delete').onclick=()=>{if(persist(cards.filter(x=>x!==c))){modal.close();refresh();notify('Đã xóa thẻ')}}
  }
  $('#editor').onsubmit=e=>{
   e.preventDefault()
@@ -245,19 +269,21 @@ function editor(c,index=-1){
   if(!values.meaning||!values.word){notify('Hãy nhập từ và nghĩa.');return}
   const updated={...c,...values,art:art||illustrate(values.word,values.pos,values.meaning)}
   if(values.word!==c.word||values.pos!==c.pos){updated.ipa='';delete updated.sources}
-  else if(!editing&&c.meaning)updated.sources=[key(c)]
+  else if(c.meaning)updated.sources=[...new Set([...(c.sources||[]),key(c)])]
   if(!editing)return addCard(updated)
   if(cards.some(x=>x!==c&&key(x)===key(updated)))return notify('Đã có thẻ này.')
-  if(persist(cards.map(x=>x===c?updated:x))){modal.close();library();notify('Đã cập nhật thẻ')}
+  if(persist(cards.map(x=>x===c?updated:x))){modal.close();refresh();notify('Đã cập nhật thẻ')}
  }
 }
 function library(){
  const due=queue(cards)
+ libraryDue=due.length
  $('#library').innerHTML='<div class="row title"><h1>Bộ nhớ</h1><a href="'+(due.length?'#on-tap':'#tra-tu')+'" class="primary">'+(due.length?'Ôn tập · '+due.length:'Tra từ mới')+icon('arrow')+'</a></div>'+
  (cards.length?'<div class="row filters"><input id="filter" aria-label="Tìm trong bộ nhớ" placeholder="Tìm từ hoặc nghĩa…" value="'+html(filter)+'"><div><button id="all" class="'+(!onlyDue?'active':'')+'">Tất cả ('+cards.length+')</button><button id="due" class="'+(onlyDue?'active':'')+'">Đến hạn ('+due.length+')</button></div></div><div id="list"></div>':
  '<div class="empty">'+icon('layers')+'<h2>Bộ nhớ đang trống</h2><p>Tra một từ và thêm nghĩa bạn muốn ghi nhớ.</p><a class="soft" href="#tra-tu">Tra từ</a></div>')
  if(!cards.length)return
  $('#filter').oninput=e=>{filter=e.target.value;listCards()}
+ $('#filter').onblur=()=>{if(libraryDue!==queue(cards).length)setTimeout(()=>{if(view==='bo-nho'&&!modal.open)library()},200)}
  $('#due').onclick=()=>{onlyDue=true;library()}
  $('#all').onclick=()=>{onlyDue=false;library()}
  listCards()
@@ -286,7 +312,7 @@ function review(){
  }
  const started=!front
  front=c
- stamp=now()
+ const stamp=now()
  const grades=['Quên','Khó','Nhớ','Dễ']
  const controls=flipped?'<div class="ratings">'+grades.map((label,i)=>'<button data-grade="'+(i+1)+'">'+label+'<small>'+timeLeft(grade(c,i+1,stamp).due,stamp)+'</small></button>').join('')+'</div>':'<button class="primary wide" id="flip">Hiện đáp án</button>'
  root.insertAdjacentHTML('beforeend','<div class="session"><div class="row">'+badge(c.pos)+'<span>Còn '+due.length+' thẻ</span></div><div class="face">'+wordTitle(c.word,c.ipa)+
@@ -361,11 +387,10 @@ document.addEventListener('keydown',e=>{
  }else if(flipped&&/^[1-4]$/.test(e.key))rate(+e.key)
 })
 setInterval(()=>{
- const old=$('#count').textContent
  header()
  if(view==='on-tap'&&!front)review()
  if(view==='bo-nho'&&$('#list')&&!modal.open){
-   if(old!==$('#count').textContent&&document.activeElement!==$('#filter'))library()
+   if(libraryDue!==Number($('#count').textContent)&&document.activeElement!==$('#filter'))library()
  }
 },15000)
 read();hints();route()

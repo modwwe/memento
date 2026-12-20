@@ -33,7 +33,7 @@ function validate(c){
 export function restore(json){
  const file=JSON.parse(json)
  if(file.version!==1||!Array.isArray(file.cards))throw new Error('Sai định dạng')
- return [...new Map(file.cards.map(c=>[key(validate(c)),c])).values()]
+ return merge([],file.cards.map(validate))
 }
 export function merge(old,imported){
  const map=new Map(old.map(c=>[key(c),c]))

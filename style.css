@@ -88,7 +88,7 @@ article,.session{border:1px solid var(--line);border-radius:21px;overflow:hidden
 .art img{height:100%;width:100%;min-height:0;min-width:0;object-fit:cover}
 .art img[src$="run.jpg"]{object-position:center 72%}
 .tile{background:radial-gradient(ellipse at 50% 30%,#ffffffc4,transparent),var(--tint,#e6e0ff)}
-.tile span{height:72%;aspect-ratio:1;background-size:1200% 1200%;filter:drop-shadow(0 8px 6px #31244b15)}
+.tile span{height:72%;aspect-ratio:1;filter:drop-shadow(0 8px 6px #31244b15)}
 .t1{--tint:#fce1c4}.t2{--tint:#cfeae0}.t3{--tint:#d3e7fc}.t4{--tint:#f9d7e0}
 .float{position:absolute;top:13px;right:13px;background:#fffc;width:32px;height:32px;backdrop-filter:blur(7px);color:#433c50}
 .float svg{width:16px}

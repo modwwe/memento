@@ -16,7 +16,7 @@ Bộ nhớ, từ vừa tra và cài đặt được lưu trong localStorage củ
 
 ## Kho từ hoạt động thế nào
 
-- Kho có 112.266 từ và cụm từ. Danh sách gợi ý nằm ở `data/words.json`. Từ điển chia thành 26 tệp theo chữ cái đầu. Trình duyệt chỉ tải phần đang tra.
+- Kho có 112.209 từ và cụm từ. Danh sách gợi ý nằm ở `data/words.json`. Từ điển chia thành 26 tệp theo chữ cái đầu. Trình duyệt chỉ tải phần đang tra.
 - Trong cùng một từ loại, Memento so sánh cụm dịch, nhóm từ đồng nghĩa và các cặp bản dịch hay đi chung trong nhiều mục từ. Quy tắc tránh ghép các chú thích trong ngoặc. Một số từ thông dụng có nhóm nghĩa, ví dụ và hình được chọn thủ công trong `tools/editorial.json`.
 - Hình ưu tiên theo nghĩa, sau đó theo từ khóa tiếng Việt và tiếng Anh. Khi thiếu hình sát nghĩa, ứng dụng dùng biểu tượng theo từ loại. Hình không được tạo bằng AI.
 - Dữ liệu cộng đồng có thể thiếu phiên âm, ví dụ hoặc có nghĩa ít dùng. Quy tắc gộp nghĩa và chọn ảnh có thể nhầm. Bạn có thể sửa thẻ trước hoặc sau khi lưu.
