@@ -1,0 +1,45 @@
+import './vendor/fsrs.mjs'
+const scheduler=globalThis.FSRS.fsrs({enable_fuzz:false})
+export const positions={noun:'Danh từ',adj:'Tính từ',verb:'Động từ',adv:'Trạng từ',pron:'Đại từ',prep:'Giới từ',conj:'Liên từ',intj:'Thán từ',det:'Từ hạn định',num:'Số từ',phrase:'Cụm từ',name:'Tên riêng',particle:'Tiểu từ',affix:'Phụ tố',prefix:'Tiền tố',suffix:'Hậu tố',proverb:'Tục ngữ',idiom:'Thành ngữ',article:'Mạo từ',contraction:'Dạng rút gọn'}
+export function key(c){return JSON.stringify([c.word.toLowerCase(),c.pos,c.meaning.toLowerCase().trim()])}
+
+export function save(cards,entry,now=Date.now()){
+ if(cards.some(c=>key(c)===key(entry)))return cards
+ return [...cards,{...entry,created:now,due:now,fsrs:globalThis.FSRS.createEmptyCard(new Date(now))}]
+}
+export function queue(cards,now=Date.now()){
+ return cards.filter(c=>c.due<=now).sort((a,b)=>a.due-b.due)
+}
+export function grade(card,rating,now=Date.now()){
+ const input={...card.fsrs,due:new Date(card.due)}
+ if(input.last_review)input.last_review=new Date(input.last_review)
+ const next=scheduler.next(input,new Date(now),rating).card
+ return {...card,due:+next.due,fsrs:next}
+}
+const validDate=n=>Number.isSafeInteger(n)&&n>=0&&n<8.64e15
+function validate(c){
+ const f=c.fsrs
+ const validText=s=>typeof s==='string'&&s.length<=2000
+ if(!validText(c.word)||!c.word.trim()||!validText(c.meaning)||!c.meaning.trim()||
+    ![c.example,c.ipa,c.translation,c.art].every(s=>s===undefined||validText(s))||
+    !Object.hasOwn(positions,c.pos)||typeof c.pos!=='string'||!validDate(c.due)||!validDate(c.created)||
+    !f||![0,1,2,3].includes(f.state)||![f.reps,f.lapses,f.learning_steps,f.scheduled_days].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    ![f.difficulty,f.stability].every(n=>Number.isFinite(n)&&n>=0)||f.difficulty>10||
+    (f.reps&&!validDate(Date.parse(f.last_review)))||!Array.isArray(c.sources??[])||
+    !(c.sources??[]).every(validText))throw new Error('Thẻ không hợp lệ')
+ grade(c,3,Math.max(Date.now(),c.due))
+ return c
+}
+export function restore(json){
+ const file=JSON.parse(json)
+ if(file.version!==1||!Array.isArray(file.cards))throw new Error('Sai định dạng')
+ return [...new Map(file.cards.map(c=>[key(validate(c)),c])).values()]
+}
+export function merge(old,imported){
+ const map=new Map(old.map(c=>[key(c),c]))
+ for(const card of imported){
+   const prev=map.get(key(card))
+   if(!prev||Date.parse(card.fsrs.last_review)>(Date.parse(prev.fsrs.last_review)||0))map.set(key(card),card)
+ }
+ return [...map.values()]
+}

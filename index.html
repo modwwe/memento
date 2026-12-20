@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f7">
+<meta name="description" content="Tra từ Anh–Việt, nghe cách đọc, lưu từng nhóm nghĩa với hình minh họa và ôn tập theo lịch FSRS.">
+<title>Memento · Tra từ Anh–Việt</title>
+<link rel="icon" href="./assets/logo.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./assets/photos/balloons.jpg" as="image">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap top">
+ <a class="brand" href="#tra-tu"><img src="./assets/logo.svg" width="39" alt="">Memento</a>
+ <nav aria-label="Điều hướng chính">
+  <a href="#tra-tu" data-icon="search">Tra từ</a>
+  <a href="#bo-nho" data-icon="layers">Bộ nhớ</a>
+  <a href="#on-tap" data-icon="study">Ôn tập <span id="count">0</span></a>
+ </nav>
+ <div class="tools"><span id="streak" title="Số ngày ôn liên tiếp"></span><button id="settings" class="icon" aria-label="Cài đặt" data-icon="gear"></button></div>
+</div></header>
+<main class="wrap">
+<section id="lookup">
+ <div class="hero">
+ <div class="content">
+   <h1>Khám phá từ mới</h1>
+   <form id="search" role="search">
+    <div class="searchbox"><i data-icon="search"></i><input id="query" maxlength="70" type="text" placeholder="Nhập từ tiếng Anh…" aria-label="Nhập từ tiếng Anh" aria-autocomplete="list" aria-controls="suggest" autocomplete="off" spellcheck="false"><button class="primary" type="submit">Tra từ <i data-icon="arrow"></i></button></div>
+    <div id="suggest" hidden></div>
+   </form>
+   <div id="hints">Gợi ý <button>spring</button><button>run</button><button>book</button><button>dream</button><button>light</button></div>
+ </div>
+ </div>
+ <div id="results" aria-live="polite"></div>
+</section>
+<section id="library" hidden></section>
+<section id="review" hidden></section>
+<noscript>Bạn cần bật JavaScript để dùng Memento.</noscript>
+</main>
+<footer class="wrap"><span>Memento · Anh–Việt</span><a href="https://github.com/modwwe/memento#nguồn-dữ-liệu" target="_blank" rel="noopener">Nguồn dữ liệu và hình ảnh</a></footer>
+<dialog id="modal" aria-labelledby="mtitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="load" accept="application/json,.json" hidden>
+</body></html>

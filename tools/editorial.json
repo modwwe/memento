@@ -1,0 +1,638 @@
+{
+  "light": [
+    "laɪt",
+    [
+      [
+        "noun",
+        "Ánh sáng, ánh sáng tự nhiên",
+        "The morning light filled the room.",
+        "Ánh sáng ban mai tràn ngập căn phòng.",
+        "0"
+      ],
+      [
+        "adj",
+        "Nhẹ, nhẹ cân",
+        "The feather is as light as air.",
+        "Chiếc lông vũ nhẹ như không khí.",
+        "1"
+      ],
+      [
+        "verb",
+        "Thắp sáng, châm lửa",
+        "She lit a candle by the window.",
+        "Cô ấy thắp một ngọn nến bên cửa sổ.",
+        "2"
+      ]
+    ]
+  ],
+  "book": [
+    "bʊk",
+    [
+      [
+        "noun",
+        "Sách, quyển sách",
+        "I read a book before bed.",
+        "Tôi đọc sách trước khi ngủ.",
+        "3"
+      ],
+      [
+        "verb",
+        "Đặt trước, đặt chỗ",
+        "Can we book a table for two?",
+        "Chúng tôi đặt bàn cho hai người được không?",
+        "1f4c5"
+      ]
+    ]
+  ],
+  "spring": [
+    "sprɪŋ",
+    [
+      [
+        "noun",
+        "Mùa xuân",
+        "The trees bloom in spring.",
+        "Cây cối nở hoa vào mùa xuân.",
+        "6"
+      ],
+      [
+        "noun",
+        "Lò xo",
+        "A spring inside the pen pushes the tip out.",
+        "Một lò xo trong bút đẩy ngòi ra.",
+        "1f529"
+      ],
+      [
+        "verb",
+        "Bật lên, nhảy vọt",
+        "The cat sprang onto the table.",
+        "Con mèo nhảy vọt lên bàn.",
+        "1f408"
+      ],
+      [
+        "noun",
+        "Suối, nguồn nước",
+        "Fresh water flows from the spring.",
+        "Nước ngọt chảy ra từ con suối.",
+        "1f4a7"
+      ]
+    ]
+  ],
+  "run": [
+    "rʌn",
+    [
+      [
+        "verb",
+        "Chạy, chạy bộ",
+        "I run in the park every morning.",
+        "Tôi chạy trong công viên mỗi sáng.",
+        "5"
+      ],
+      [
+        "verb",
+        "Vận hành, điều hành",
+        "They run a small café.",
+        "Họ điều hành một quán cà phê nhỏ.",
+        "2615"
+      ],
+      [
+        "noun",
+        "Lần chạy, buổi chạy bộ",
+        "Let's go for a run.",
+        "Mình đi chạy nhé.",
+        "5"
+      ]
+    ]
+  ],
+  "apple": [
+    "ˈæp.əl",
+    [
+      [
+        "noun",
+        "Quả táo, trái táo",
+        "She sliced a red apple.",
+        "Cô ấy bổ một quả táo đỏ.",
+        "8"
+      ]
+    ]
+  ],
+  "ocean": [
+    "ˈəʊ.ʃən",
+    [
+      [
+        "noun",
+        "Đại dương, biển cả",
+        "We sailed across the ocean.",
+        "Chúng tôi vượt đại dương bằng thuyền buồm.",
+        "4"
+      ]
+    ]
+  ],
+  "sea": [
+    "siː",
+    [
+      [
+        "noun",
+        "Biển, biển cả",
+        "The sea is calm today.",
+        "Hôm nay biển lặng.",
+        "4"
+      ]
+    ]
+  ],
+  "fly": [
+    "flaɪ",
+    [
+      [
+        "verb",
+        "Bay, bay lượn",
+        "Birds fly over the hills.",
+        "Chim bay qua những ngọn đồi.",
+        "7"
+      ],
+      [
+        "noun",
+        "Con ruồi",
+        "A fly landed on my plate.",
+        "Một con ruồi đậu lên đĩa của tôi.",
+        "1fab0"
+      ]
+    ]
+  ],
+  "bird": [
+    "bɜːd",
+    [
+      [
+        "noun",
+        "Chim, con chim",
+        "A little bird sang outside.",
+        "Một chú chim nhỏ hót bên ngoài.",
+        "7"
+      ]
+    ]
+  ],
+  "happy": [
+    "ˈhæp.i",
+    [
+      [
+        "adj",
+        "Hạnh phúc, vui vẻ, sung sướng",
+        "I'm happy to see you again.",
+        "Tôi rất vui được gặp lại bạn.",
+        "1f604"
+      ],
+      [
+        "adj",
+        "Hài lòng, ưng ý",
+        "Are you happy with your work?",
+        "Bạn có hài lòng với công việc của mình không?",
+        "1f60a"
+      ]
+    ]
+  ],
+  "interaction": [
+    "ˌɪn.tərˈæk.ʃən",
+    [
+      [
+        "noun",
+        "Sự tương tác, tác động qua lại",
+        "The game encourages social interaction.",
+        "Trò chơi khuyến khích sự tương tác xã hội.",
+        "1f91d"
+      ]
+    ]
+  ],
+  "communication": [
+    "kəˌmjuː.nɪˈkeɪ.ʃən",
+    [
+      [
+        "noun",
+        "Sự giao tiếp, trao đổi thông tin",
+        "Good communication builds trust.",
+        "Giao tiếp tốt giúp tạo dựng lòng tin.",
+        "1f4ac"
+      ]
+    ]
+  ],
+  "abandon": [
+    "əˈbæn.dən",
+    [
+      [
+        "verb",
+        "Bỏ rơi, ruồng bỏ",
+        "Someone abandoned the dog.",
+        "Ai đó đã bỏ rơi chú chó.",
+        "1f415"
+      ],
+      [
+        "verb",
+        "Từ bỏ, ngừng theo đuổi",
+        "We had to abandon the plan.",
+        "Chúng tôi phải từ bỏ kế hoạch.",
+        "1f6d1"
+      ],
+      [
+        "noun",
+        "Sự phóng túng, tự do không gò bó",
+        "They danced with abandon.",
+        "Họ nhảy múa hết mình.",
+        "1f483"
+      ]
+    ]
+  ],
+  "memory": [
+    "ˈmem.ər.i",
+    [
+      [
+        "noun",
+        "Trí nhớ, khả năng ghi nhớ",
+        "She has a good memory for names.",
+        "Cô ấy nhớ tên người rất giỏi.",
+        "1f9e0"
+      ],
+      [
+        "noun",
+        "Ký ức, kỷ niệm",
+        "This is my favorite childhood memory.",
+        "Đây là kỷ niệm tuổi thơ tôi yêu thích nhất.",
+        "1f4f7"
+      ],
+      [
+        "noun",
+        "Bộ nhớ máy tính",
+        "This laptop needs more memory.",
+        "Máy tính này cần thêm bộ nhớ.",
+        "1f4bb"
+      ]
+    ]
+  ],
+  "bank": [
+    "bæŋk",
+    [
+      [
+        "noun",
+        "Ngân hàng",
+        "The bank opens at nine.",
+        "Ngân hàng mở cửa lúc chín giờ.",
+        "1f3e6"
+      ],
+      [
+        "noun",
+        "Bờ sông, bờ suối",
+        "They sat on the river bank.",
+        "Họ ngồi bên bờ sông.",
+        "1f30a"
+      ],
+      [
+        "verb",
+        "Gửi tiền vào ngân hàng",
+        "I bank my earnings every week.",
+        "Tôi gửi tiền lương vào ngân hàng mỗi tuần.",
+        "1f4b0"
+      ]
+    ]
+  ],
+  "dream": [
+    "driːm",
+    [
+      [
+        "noun",
+        "Giấc mơ, chiêm bao",
+        "I had a strange dream last night.",
+        "Tối qua tôi có một giấc mơ lạ.",
+        "1f319"
+      ],
+      [
+        "noun",
+        "Ước mơ, hoài bão",
+        "Her dream is to be a pilot.",
+        "Ước mơ của cô ấy là trở thành phi công.",
+        "2708"
+      ],
+      [
+        "verb",
+        "Mơ, mơ ước",
+        "I dream of sailing around the world.",
+        "Tôi mơ được đi thuyền vòng quanh thế giới.",
+        "4"
+      ]
+    ]
+  ],
+  "hard": [
+    "hɑːd",
+    [
+      [
+        "adj",
+        "Khó, khó khăn, gian nan",
+        "This is a hard question.",
+        "Đây là một câu hỏi khó.",
+        "1f9e9"
+      ],
+      [
+        "adj",
+        "Cứng, rắn chắc",
+        "The ground was hard and dry.",
+        "Mặt đất cứng và khô.",
+        "1faa8"
+      ],
+      [
+        "adv",
+        "Hết sức, chăm chỉ",
+        "They work hard every day.",
+        "Họ làm việc chăm chỉ mỗi ngày.",
+        "1f4bc"
+      ]
+    ]
+  ],
+  "bright": [
+    "braɪt",
+    [
+      [
+        "adj",
+        "Sáng, sáng chói, rực rỡ",
+        "The sun is bright today.",
+        "Hôm nay nắng chói chang.",
+        "10"
+      ],
+      [
+        "adj",
+        "Thông minh, sáng dạ, nhanh trí",
+        "She is a bright student.",
+        "Cô ấy là một học sinh sáng dạ.",
+        "1f9e0"
+      ],
+      [
+        "adj",
+        "Tươi sáng, đầy triển vọng",
+        "The future looks bright.",
+        "Tương lai có vẻ tươi sáng.",
+        "1f31f"
+      ]
+    ]
+  ],
+  "learn": [
+    "lɜːn",
+    [
+      [
+        "verb",
+        "Học, học tập, tìm hiểu",
+        "We learn a new word every day.",
+        "Mỗi ngày chúng tôi học một từ mới.",
+        "3"
+      ],
+      [
+        "verb",
+        "Được biết, hay tin",
+        "I learned about the news yesterday.",
+        "Tôi biết tin hôm qua.",
+        "1f4f0"
+      ]
+    ]
+  ],
+  "study": [
+    "ˈstʌd.i",
+    [
+      [
+        "verb",
+        "Học, học tập, ôn bài",
+        "I study English at home.",
+        "Tôi học tiếng Anh ở nhà.",
+        "3"
+      ],
+      [
+        "noun",
+        "Nghiên cứu, công trình nghiên cứu",
+        "The study took two years.",
+        "Công trình nghiên cứu mất hai năm.",
+        "1f52c"
+      ],
+      [
+        "noun",
+        "Phòng học, phòng làm việc",
+        "She works in her study.",
+        "Cô ấy làm việc trong phòng riêng.",
+        "1f4da"
+      ]
+    ]
+  ],
+  "beautiful": [
+    "ˈbjuː.tɪ.fəl",
+    [
+      [
+        "adj",
+        "Đẹp, xinh đẹp, đẹp đẽ",
+        "The garden looks beautiful in spring.",
+        "Khu vườn trông thật đẹp vào mùa xuân.",
+        "6"
+      ]
+    ]
+  ],
+  "fast": [
+    "fɑːst",
+    [
+      [
+        "adj",
+        "Nhanh, mau lẹ",
+        "That is a fast train.",
+        "Đó là một chuyến tàu tốc hành.",
+        "1f684"
+      ],
+      [
+        "adv",
+        "Nhanh, nhanh chóng",
+        "How fast can you run?",
+        "Bạn chạy nhanh đến mức nào?",
+        "5"
+      ],
+      [
+        "verb",
+        "Nhịn ăn, ăn chay",
+        "You need to fast before the test.",
+        "Bạn cần nhịn ăn trước khi xét nghiệm.",
+        "1f37d"
+      ]
+    ]
+  ],
+  "hello": [
+    "həˈləʊ",
+    [
+      [
+        "intj",
+        "Xin chào, chào bạn",
+        "Hello, how are you?",
+        "Chào bạn, bạn khỏe không?",
+        "1f44b"
+      ]
+    ]
+  ],
+  "love": [
+    "lʌv",
+    [
+      [
+        "verb",
+        "Yêu, yêu thương",
+        "I love my family.",
+        "Tôi yêu gia đình mình.",
+        "2764"
+      ],
+      [
+        "noun",
+        "Tình yêu, tình thương",
+        "Love takes time.",
+        "Tình yêu cần thời gian.",
+        "1f495"
+      ],
+      [
+        "verb",
+        "Rất thích, thích thú",
+        "I love reading.",
+        "Tôi rất thích đọc sách.",
+        "3"
+      ]
+    ]
+  ],
+  "cat": [
+    "kæt",
+    [
+      [
+        "noun",
+        "Con mèo, mèo nhà",
+        "A cat sleeps by the door.",
+        "Một con mèo ngủ cạnh cửa.",
+        "1f408"
+      ]
+    ]
+  ],
+  "dog": [
+    "dɒɡ",
+    [
+      [
+        "noun",
+        "Con chó, chó nhà",
+        "The dog chased the ball.",
+        "Con chó đuổi theo quả bóng.",
+        "1f415"
+      ]
+    ]
+  ],
+  "computer": [
+    "kəmˈpjuː.tər",
+    [
+      [
+        "noun",
+        "Máy tính, máy vi tính",
+        "I use a computer for work.",
+        "Tôi dùng máy tính để làm việc.",
+        "1f4bb"
+      ]
+    ]
+  ],
+  "serendipity": [
+    "ˌser.ənˈdɪp.ə.ti",
+    [
+      [
+        "noun",
+        "Sự tình cờ may mắn, cơ duyên",
+        "We met by pure serendipity.",
+        "Chúng tôi gặp nhau nhờ một cơ duyên.",
+        "1f340"
+      ]
+    ]
+  ],
+  "play": [
+    "pleɪ",
+    [
+      [
+        "verb",
+        "Chơi, vui chơi",
+        "Children play in the park.",
+        "Trẻ em chơi trong công viên.",
+        "26bd"
+      ],
+      [
+        "verb",
+        "Chơi nhạc, biểu diễn",
+        "He can play the guitar.",
+        "Anh ấy biết chơi đàn ghi-ta.",
+        "1f3b8"
+      ],
+      [
+        "noun",
+        "Vở kịch, tác phẩm sân khấu",
+        "We saw a play last week.",
+        "Chúng tôi xem một vở kịch tuần trước.",
+        "1f3ad"
+      ]
+    ]
+  ],
+  "right": [
+    "raɪt",
+    [
+      [
+        "adj",
+        "Đúng, chính xác",
+        "Your answer is right.",
+        "Câu trả lời của bạn đúng.",
+        "1f44d"
+      ],
+      [
+        "noun",
+        "Quyền, quyền lợi",
+        "Everyone has the right to learn.",
+        "Mọi người đều có quyền học tập.",
+        "2696"
+      ],
+      [
+        "adv",
+        "Sang phải, bên phải",
+        "Turn right at the bridge.",
+        "Rẽ phải ở cây cầu.",
+        "1f449"
+      ]
+    ]
+  ],
+  "water": [
+    "ˈwɔː.tər",
+    [
+      [
+        "noun",
+        "Nước, nước uống",
+        "May I have some water?",
+        "Cho tôi xin chút nước được không?",
+        "1f4a7"
+      ],
+      [
+        "verb",
+        "Tưới nước",
+        "I water the flowers every day.",
+        "Tôi tưới hoa mỗi ngày.",
+        "1fab4"
+      ]
+    ]
+  ],
+  "set": [
+    "set",
+    [
+      [
+        "verb",
+        "Đặt, để",
+        "Set the cup on the table.",
+        "Hãy đặt cốc lên bàn.",
+        "2615"
+      ],
+      [
+        "noun",
+        "Bộ, tập hợp",
+        "She bought a set of tools.",
+        "Cô ấy mua một bộ dụng cụ.",
+        "1f9f0"
+      ],
+      [
+        "verb",
+        "Lặn, khuất sau chân trời",
+        "The sun sets in the west.",
+        "Mặt trời lặn ở phía tây.",
+        "1f307"
+      ]
+    ]
+  ]
+}
