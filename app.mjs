@@ -1,4 +1,5 @@
-import {save,queue,restore,merge,grade,key,positions} from './study.mjs'
+import {save,restore,merge,grade,key,positions} from './study.mjs'
+import {plan,studyDay,dateKey,preferences,usedToday,stages,stage} from './daily.mjs'
 import {illustrate,picture,findArt} from './art.mjs'
 import {icon} from './icons.mjs'
 const $=s=>document.querySelector(s)
@@ -7,12 +8,13 @@ const html=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').repla
 const modal=$('#modal'), query=$('#query'), suggest=$('#suggest'), results=$('#results')
 const storage='memento.vi.v1'
 let cards=[], days=[], accent='en-US', auto=false, safe=true
-let word='', ipa='', entries=[], max=3, expanded=false, searchId=0, filter='', onlyDue=false
+let word='', ipa='', entries=[], max=3, expanded=false, searchId=0, filter='', groupFilter='all'
 let front=null, flipped=false, undo=null, toastTimer, view='', words=[], recent=[]
-let libraryDue=0
+let limits=preferences(), usage=null, displayedDay='', libraryDue=''
 const now=()=>Date.now()
+const today=(at=now())=>plan(cards,{at,...limits,usage})
+const signature=p=>[p.day,p.New.length,p.Studying.length,p.Review.length].join('/')
 $$('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
-const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')
 function notify(text,review=false){
  clearTimeout(toastTimer)
  const el=$('#toast')
@@ -26,9 +28,12 @@ modal.addEventListener('close',()=>document.body.append($('#toast')))
 function read(){
  try{
   const raw=localStorage.getItem(storage)
-  if(!raw){cards=[];days=[];recent=[];return}
+  if(!raw){cards=[];days=[];recent=[];limits=preferences();usage=null;return}
   const file=JSON.parse(raw)
   cards=restore(raw)
+  limits=preferences(file.limits)
+  const {day,used}=plan(cards,{...limits,usage:file.usage})
+  usage={day,used}
   days=Array.isArray(file.days)?file.days.filter(x=>typeof x==='string'):[]
   recent=Array.isArray(file.recent)?file.recent.filter(x=>typeof x==='string').slice(0,5):[]
   auto=!!file.auto
@@ -36,20 +41,21 @@ function read(){
   safe=true
  }catch{safe=false;notify('Không đọc được bộ nhớ. Hãy kiểm tra quyền lưu trữ của trình duyệt.')}
 }
-function persist(next=cards,nextDays=days){
+function persist(next=cards,nextDays=days,nextUsage=usage,nextLimits=limits){
  if(!safe){notify('Bộ nhớ không khả dụng. Hãy kiểm tra quyền lưu trữ.');return false}
  try{
-  localStorage.setItem(storage,JSON.stringify({version:1,cards:next,days:nextDays,accent,auto,recent}))
+  localStorage.setItem(storage,JSON.stringify({version:1,cards:next,days:nextDays,accent,auto,recent,usage:nextUsage,limits:nextLimits}))
+  usage=nextUsage;limits=nextLimits
   cards=next;days=nextDays;header();return true
  }catch{notify('Không lưu được. Hãy xuất bộ nhớ và kiểm tra dung lượng.');return false}
 }
-function header(){
- const d=new Date()
+function header(p=today()){
+ const d=new Date(p.start)
  if(!days.includes(dateKey(d)))d.setDate(d.getDate()-1)
  let n=0
  while(days.includes(dateKey(d))){n++;d.setDate(d.getDate()-1)}
  $('#streak').innerHTML=icon('flame')+n+' ngày'
- $('#count').textContent=queue(cards).length
+ $('#count').textContent=p.total
 }
 function speak(text,button){
  const api=window.speechSynthesis
@@ -181,7 +187,9 @@ function addCard(c){
  const next=save(cards,c)
  if(next===cards){notify('Thẻ này đã có trong bộ nhớ.');return}
  if(!persist(next))return
- modal.close();renderResults();notify('Đã thêm “'+c.word+'” vào bộ nhớ',true)
+ modal.close();renderResults()
+ const available=today().New.includes(next.at(-1))
+ notify('Đã thêm “'+c.word+'” vào bộ nhớ'+(available?'':' · Chờ lượt New'),available)
 }
 function suggestions(){
  const term=query.value.trim().toLowerCase()
@@ -275,47 +283,84 @@ function editor(c,index=-1){
   if(persist(cards.map(x=>x===c?updated:x))){modal.close();refresh();notify('Đã cập nhật thẻ')}
  }
 }
+const labels={New:'Thẻ mới',Studying:'Đang học',Review:'Ôn lại'}
 function library(){
- const due=queue(cards)
- libraryDue=due.length
- $('#library').innerHTML='<div class="row title"><h1>Bộ nhớ</h1><a href="'+(due.length?'#on-tap':'#tra-tu')+'" class="primary">'+(due.length?'Ôn tập · '+due.length:'Tra từ mới')+icon('arrow')+'</a></div>'+
- (cards.length?'<div class="row filters"><input id="filter" aria-label="Tìm trong bộ nhớ" placeholder="Tìm từ hoặc nghĩa…" value="'+html(filter)+'"><div><button id="all" class="'+(!onlyDue?'active':'')+'">Tất cả ('+cards.length+')</button><button id="due" class="'+(onlyDue?'active':'')+'">Đến hạn ('+due.length+')</button></div></div><div id="list"></div>':
+ const p=today()
+ libraryDue=signature(p)
+ const counts={all:cards.length,today:p.total,New:0,Studying:0,Review:0}
+ for(const c of cards)counts[stage(c)]++
+ const tabs={all:'Tất cả',today:'Hôm nay',New:'New',Studying:'Studying',Review:'Review'}
+ const filters=Object.entries(tabs).map(([k,label])=>
+   '<button data-group="'+k+'" aria-pressed="'+(groupFilter===k)+'" class="'+(groupFilter===k?'active':'')+'">'+label+' <small>'+counts[k]+'</small></button>').join('')
+ $('#library').innerHTML='<div class="row title"><h1>Bộ nhớ</h1><a href="'+(cards.length?'#on-tap':'#tra-tu')+'" class="primary">'+(cards.length?'Ôn tập · '+p.total:'Tra từ mới')+icon('arrow')+'</a></div>'+
+ (cards.length?'<div class="row filters"><input id="filter" aria-label="Tìm trong bộ nhớ" placeholder="Tìm từ hoặc nghĩa…" value="'+html(filter)+'"><div>'+filters+'</div></div><div id="list"></div>':
  '<div class="empty">'+icon('layers')+'<h2>Bộ nhớ đang trống</h2><p>Tra một từ và thêm nghĩa bạn muốn ghi nhớ.</p><a class="soft" href="#tra-tu">Tra từ</a></div>')
  if(!cards.length)return
  $('#filter').oninput=e=>{filter=e.target.value;listCards()}
- $('#filter').onblur=()=>{if(libraryDue!==queue(cards).length)setTimeout(()=>{if(view==='bo-nho'&&!modal.open)library()},200)}
- $('#due').onclick=()=>{onlyDue=true;library()}
- $('#all').onclick=()=>{onlyDue=false;library()}
+ $$('#library [data-group]').forEach(b=>b.onclick=()=>{groupFilter=b.dataset.group;library()})
  listCards()
 }
+const clockLabel=ms=>new Date(ms).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})
+const dateLabel=ms=>new Date(ms).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})
 function listCards(limit=60){
- const match=cards.map((c,i)=>({c,i})).filter(({c})=>(!onlyDue||c.due<=now())&&(c.word+' '+c.meaning).toLowerCase().includes(filter.trim().toLowerCase())).reverse()
- $('#list').innerHTML=match.slice(0,limit).map(({c,i})=>'<article class="entry">'+picture(c.art)+'<div class="entryText"><div class="term"><b>'+html(c.word)+'</b>'+speaker(c.word)+badge(c.pos)+'</div><p>'+html(c.meaning)+'</p></div><span class="due">'+(c.due<=now()?'Đến hạn':'Sau '+timeLeft(c.due))+'</span><button class="icon" data-edit="'+i+'" aria-label="Sửa thẻ">'+icon('edit')+'</button></article>').join('')||'<p class="empty">Không tìm thấy thẻ phù hợp.</p>'
+ const p=today(),active=new Set(p.queue)
+ const ids=new Map(cards.map((c,i)=>[c,i]))
+ const source=groupFilter==='today'?p.queue:cards.slice().reverse()
+ const match=source.filter(c=>(groupFilter==='all'||groupFilter==='today'||stage(c)===groupFilter)&&(c.word+' '+c.meaning).toLowerCase().includes(filter.trim().toLowerCase()))
+ $('#list').innerHTML=match.slice(0,limit).map(c=>{
+  const state=stage(c)
+  const status=active.has(c)?(c.due>now()?'Hẹn '+clockLabel(c.due):'Sẵn sàng'):
+    (state==='New'?'Chờ lượt mới':dateLabel(c.due))
+  return '<article class="entry">'+picture(c.art)+'<div class="entryText"><div class="term"><b>'+html(c.word)+'</b>'+speaker(c.word)+badge(c.pos)+'</div><p>'+html(c.meaning)+'</p></div><span class="due"><span class="stage '+state+'">'+state+'</span>'+status+'</span><button class="icon" data-edit="'+ids.get(c)+'" aria-label="Sửa thẻ">'+icon('edit')+'</button></article>'
+ }).join('')||'<p class="empty">Không tìm thấy thẻ phù hợp.</p>'
  if(match.length>limit){
   $('#list').insertAdjacentHTML('beforeend','<button id="next" class="soft">Xem thêm</button>')
   $('#next').onclick=()=>listCards(limit+60)
  }
 }
+function dailySummary(p,c){
+ const stageOfCurrent=c?stage(c):''
+ const counters=stages.map(name=>'<div class="counter '+name+'" '+(stageOfCurrent===name?'aria-current="step"':'')+'><span>'+name+'</span><b>'+p[name].length+'</b><small>'+labels[name]+'</small></div>')
+ const progress=p.limit===0?'Đã tạm dừng <b>New</b>':
+   p.used>p.limit?'Đã học <b>'+p.used+'</b> thẻ mới':'Đã học <b>'+p.used+'/'+p.limit+'</b> thẻ mới'
+ return '<div class="counters" aria-label="Hàng đợi hôm nay">'+counters.join('')+'</div>'+
+  '<div class="progressRow"><span>'+progress+'</span>'+
+  '<button class="more" id="changeLimit">'+icon('gear')+'Giới hạn New</button></div>'
+}
+function doneMessage(p){
+ let message='Chọn một nghĩa để bắt đầu học.'
+ if(cards.length){
+  const lines=[]
+  if(p.waiting)lines.push(p.waiting+' thẻ mới đang chờ'+(p.limit?' lượt học tiếp theo.':' vì giới hạn đang là 0.'))
+  if(Number.isFinite(p.nextTime))lines.push('Lượt tiếp theo lúc '+clockLabel(p.nextTime)+' ngày '+dateLabel(p.nextTime)+'.')
+  message=lines.join(' ')
+ }
+ return '<div class="empty done">'+icon('check')+'<h2>'+(cards.length?'Đã ôn hết thẻ đến hạn':'Chưa có thẻ để ôn')+'</h2><p>'+message+'</p><a href="#tra-tu" class="primary">Tra từ mới '+icon('arrow')+'</a></div>'
+}
+function intervalLabel(c,n,at){
+ const next=grade(c,n,at)
+ if(next.fsrs.scheduled_days)return next.fsrs.scheduled_days+' ngày'
+ if(next.due>=studyDay(at).end)return '04:00'
+ return timeLeft(next.due,at)
+}
 function review(){
- const due=queue(cards)
- const c=front||due[0]
+ const stamp=now(),p=today(stamp)
+ const c=p.next,started=c!==front
+ if(started)flipped=false
+ front=c
+ displayedDay=p.day
  const root=$('#review')
  const back=undo?'<button class="more" id="undo">↶ Hoàn tác</button>':''
- root.innerHTML='<div class="row title"><h1>Ôn tập</h1>'+back+'</div>'
+ root.innerHTML='<div class="row title"><h1>Ôn tập</h1>'+back+'</div>'+dailySummary(p,c)
+ $('#changeLimit').onclick=()=>{settings();$('#newLimit').select()}
  if(undo)$('#undo').onclick=()=>{
-  if(persist(undo.cards,undo.days)){undo=null;front=null;flipped=false;review()}
+   if(persist(undo.cards,undo.days,undo.usage)){undo=null;front=null;flipped=false;review()}
  }
- if(!c){
-  const next=cards.slice().sort((a,b)=>a.due-b.due)[0]
-  root.insertAdjacentHTML('beforeend','<div class="empty done">'+icon('check')+'<h2>'+(next?'Đã ôn hết thẻ đến hạn':'Chưa có thẻ để ôn')+'</h2><p>'+(next?'Lượt ôn tiếp theo sau '+timeLeft(next.due)+'.':'Chọn một nghĩa để bắt đầu học.')+'</p><a href="#tra-tu" class="primary">Tra từ mới '+icon('arrow')+'</a></div>')
-  return
- }
- const started=!front
- front=c
- const stamp=now()
+ if(!c){root.insertAdjacentHTML('beforeend',doneMessage(p));return}
  const grades=['Quên','Khó','Nhớ','Dễ']
- const controls=flipped?'<div class="ratings">'+grades.map((label,i)=>'<button data-grade="'+(i+1)+'">'+label+'<small>'+timeLeft(grade(c,i+1,stamp).due,stamp)+'</small></button>').join('')+'</div>':'<button class="primary wide" id="flip">Hiện đáp án</button>'
- root.insertAdjacentHTML('beforeend','<div class="session"><div class="row">'+badge(c.pos)+'<span>Còn '+due.length+' thẻ</span></div><div class="face">'+wordTitle(c.word,c.ipa)+
+ const controls=flipped?'<div class="ratings">'+grades.map((label,i)=>'<button data-grade="'+(i+1)+'" title="'+['Again','Hard','Good','Easy'][i]+'">'+label+'<small>'+intervalLabel(c,i+1,stamp)+'</small></button>').join('')+'</div>':'<button class="primary wide" id="flip">Hiện đáp án</button>'
+ const ahead=c.due>stamp?'Học sớm · hẹn '+clockLabel(c.due):'Còn '+p.total+' thẻ'
+ root.insertAdjacentHTML('beforeend','<div class="session"><div class="row">'+badge(c.pos)+'<span id="scheduleHint">'+ahead+'</span></div><div class="face">'+wordTitle(c.word,c.ipa)+
   (flipped?picture(c.art)+'<h3>'+html(c.meaning)+'</h3>'+example(c,true)+(c.example?speaker(c.example,'Nghe câu ví dụ'):''):
    '<p>Bạn nhớ nghĩa của từ này không?</p>'+(c.example?'<details><summary>Gợi ý bằng ví dụ</summary>'+example(c)+'</details>':'<details><summary>Gợi ý bằng hình ảnh</summary>'+picture(c.art)+'</details>'))+
   '</div>'+controls+'</div><p class="shortcuts">'+(flipped?'Dùng phím 1 – 4 để đánh giá':'Nhấn phím cách để hiện đáp án')+'</p>')
@@ -324,23 +369,39 @@ function review(){
 }
 function rate(n){
  if(!front||!flipped||view!=='on-tap')return
- const before={cards,days}
- const next=grade(front,n,now())
- if(!persist(cards.map(c=>c===front?next:c),[...new Set([...days,dateKey(new Date())])]))return
+ const at=now(),p=today(at)
+ if(front!==p.next||displayedDay!==p.day){flipped=false;review();return}
+ const before={cards,days,usage}
+ const next=grade(front,n,at)
+ const nextUsage={day:p.day,used:p.used+Number(stage(front)==='New')}
+ if(!persist(cards.map(c=>c===front?next:c),[...new Set([...days,p.day])],nextUsage))return
  undo=before;front=null;flipped=false;review()
 }
 function settings(){
- dialog('Cài đặt','<label>Giọng đọc<select id="accent"><option value="en-US">Tiếng Anh (Mỹ)</option><option value="en-GB">Tiếng Anh (Anh)</option></select></label>'+
+ dialog('Cài đặt','<form id="limits"><label for="newLimit">Số thẻ New mỗi ngày</label>'+
+ '<div class="row"><input id="newLimit" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="'+limits.limit+'"><button class="primary">Lưu giới hạn</button></div>'+
+ '<p>Chỉ tính lần chấm đầu tiên của mỗi thẻ mới. Đặt 0 để tạm dừng New. Studying và Review không giới hạn.</p>'+
+ '<p>Ngày học bắt đầu lúc 04:00 theo giờ trên thiết bị.</p></form><hr>'+
+ '<label>Giọng đọc<select id="accent"><option value="en-US">Tiếng Anh (Mỹ)</option><option value="en-GB">Tiếng Anh (Anh)</option></select></label>'+
  '<label class="line"><input type="checkbox" id="auto">Tự đọc từ khi ôn tập</label><button class="soft" id="try">'+icon('sound')+'Nghe thử</button><hr><h3>Dữ liệu cá nhân</h3>'+
  '<p>Thẻ và lịch ôn được lưu trên trình duyệt này. Hãy xuất bản sao trước khi đổi thiết bị hoặc xóa dữ liệu web.</p>'+
  '<div class="split"><button id="export" class="soft">Xuất bộ nhớ</button><button id="import" class="soft">Nhập bộ nhớ</button></div><p>Khi nhập tệp, thẻ trùng sẽ giữ lịch ôn mới hơn.</p>'+
  '<hr><p>Kho từ Anh–Việt từ <a href="https://kaikki.org/viwiktionary/" target="_blank" rel="noopener">Wiktionary qua Kaikki</a>. Lịch ôn dùng FSRS.</p><a href="https://github.com/modwwe/memento/blob/main/PHOTOS.md" target="_blank" rel="noopener">Nguồn ảnh và tác giả</a>')
  $('#accent').value=accent;$('#auto').checked=auto
+ $('#limits').onsubmit=e=>{
+   e.preventDefault()
+   const limit=$('#newLimit').valueAsNumber
+   if(!persist(cards,days,usage,preferences({limit})))return
+   modal.close()
+   if(view==='on-tap')review()
+   if(view==='bo-nho')library()
+   notify('Đã đặt giới hạn '+limit+' thẻ New mỗi ngày')
+ }
  $('#accent').onchange=e=>{accent=e.target.value;persist()}
  $('#auto').onchange=e=>{auto=e.target.checked;persist()}
  $('#try').onclick=e=>speak('Welcome to Memento.',e.currentTarget)
  $('#export').onclick=()=>{
-   const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,cards,days})],{type:'application/json'}))
+   const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,cards,days,usage,limits})],{type:'application/json'}))
    const a=document.createElement('a')
    a.href=url;a.download='memento-'+dateKey(new Date())+'.json';a.click()
    setTimeout(()=>URL.revokeObjectURL(url),3000)
@@ -354,9 +415,13 @@ $('#load').onchange=async e=>{
  e.target.value=''
  try{
   if(file.size>12000000)throw Error()
-  const json=await file.text(), imported=restore(json), history=JSON.parse(json).days
+  const json=await file.text(), imported=restore(json), backup=JSON.parse(json),history=backup.days
   const nextDays=Array.isArray(history)?history.filter(v=>typeof v==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)):[]
-  if(persist(merge(cards,imported),[...new Set([...days,...nextDays])])){
+  const combined=merge(cards,imported)
+  const {day,used}=plan(combined,{usage})
+  const nextUsage={day,used:Math.max(used,usedToday(backup.usage,day))}
+  const nextLimits=cards.length||!backup.limits?limits:preferences(backup.limits)
+  if(persist(combined,[...new Set([...days,...nextDays])],nextUsage,nextLimits)){
    modal.close();route();notify('Đã nhập bộ nhớ · '+cards.length+' thẻ')
   }
  }catch{modal.close();notify('Tệp không hợp lệ. Hãy chọn bản sao JSON của Memento.')}
@@ -371,7 +436,7 @@ function route(){
  $('#lookup').hidden=view!=='tra-tu'
  $('#library').hidden=view!=='bo-nho'
  $('#review').hidden=view!=='on-tap'
- if(view==='bo-nho'){filter='';onlyDue=false;library()}
+ if(view==='bo-nho'){filter='';groupFilter='all';library()}
  else if(view==='on-tap')review()
  else if(word)renderResults()
  else lookup(recent[0]||'light',false)
@@ -386,12 +451,19 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();$('#flip').click()
  }else if(flipped&&/^[1-4]$/.test(e.key))rate(+e.key)
 })
-setInterval(()=>{
- header()
- if(view==='on-tap'&&!front)review()
- if(view==='bo-nho'&&$('#list')&&!modal.open){
-   if(libraryDue!==Number($('#count').textContent)&&document.activeElement!==$('#filter'))library()
+function refreshSchedule(){
+ const p=today()
+ header(p)
+ if(modal.open)return
+ if(view==='on-tap'){
+   if(displayedDay!==p.day||p.next!==front)review()
+   else if(front&&front.due<=now())$('#scheduleHint').textContent='Còn '+p.total+' thẻ'
  }
-},15000)
+ if(view==='bo-nho'&&libraryDue!==signature(p)&&document.activeElement!==$('#filter'))library()
+}
+setInterval(refreshSchedule,15000)
+window.addEventListener('focus',refreshSchedule)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSchedule()})
+modal.addEventListener('close',refreshSchedule)
 read();hints();route()
 fetchData('words').then(index=>{words=index;if(document.activeElement===query)suggestions()}).catch(()=>{})

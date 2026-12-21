@@ -111,8 +111,9 @@ footer a{color:inherit}
 footer a:hover{text-decoration:underline}
 .title{margin:12px 0 30px}
 .filters{margin:20px auto}
-.filters>div{gap:6px}
-.filters button{padding:9px 14px;border-radius:10px;font-size:14px}
+.filters>div{gap:5px;flex-wrap:wrap}
+.filters button{padding:9px 11px;border-radius:10px;font-size:14px;gap:6px}
+.filters small{font-size:12px;font-variant-numeric:tabular-nums}
 .filters button.active{background:var(--pale);color:var(--purple)}
 #filter{max-width:400px}
 .entry{padding:14px;display:flex;gap:18px;align-items:center;margin-bottom:12px;border-radius:15px}
@@ -122,16 +123,34 @@ footer a:hover{text-decoration:underline}
 .entry .term b{font-size:23px}
 .entry .sound{width:27px;height:27px}
 .entry .sound svg{width:16px}
-.due{font-size:13px;color:var(--purple)}
+.due{font-size:13px;color:var(--muted);display:flex;gap:5px 14px;align-items:center;flex-wrap:wrap}
+.New{--tone:#2163b9;--tint:#ebf4ff}
+.Studying{--tone:#bd4835;--tint:#fff0eb}
+.Review{--tone:#18745a;--tint:#e5f7ef}
+.stage{font-weight:600;font-size:12px;line-height:1.5;border-radius:7px;padding:3px 9px;color:var(--tone);background:var(--tint)}
 .empty,.shortcuts{text-align:center;color:var(--muted)}
 .empty{padding:54px 15px}
 .empty h2,.empty h3{color:var(--ink)}
 .empty>svg{color:var(--purple);width:52px;height:52px;background:var(--pale);padding:11px;border-radius:16px;margin-bottom:20px}
 .empty p{margin:10px 0 20px}
 #review{max-width:660px;margin:auto}
-.session{padding:30px}
+#review .title{margin:0 0 21px}
+.counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.counter{display:grid;grid-template-columns:1fr auto;align-items:center;line-height:1.3;padding:14px 18px;border-radius:16px;background:white;border:1px solid var(--line);color:var(--tone);font-weight:600}
+.counter b{grid-column:2;grid-row:1/3;font-size:27px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.counter small{font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
+.counter[aria-current]{background:var(--tint);border-color:color-mix(in srgb,var(--tone) 48%,white)}
+.progressRow{margin:15px 3px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px}
+.progressRow b{color:var(--ink);font-weight:600}
+.progressRow button{font-size:13px}
+.session{padding:24px 28px}
+.done{background:white;border:1px solid var(--line);border-radius:21px}
+.done p{max-width:450px;margin:14px auto 21px}
+#limits label{margin-bottom:6px}
+#limits input{max-width:160px;font-size:16px}
+#limits p{margin:10px 0}
 .session>.row{color:var(--muted);font-size:14px}
-.face{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;justify-content:center;min-height:260px;margin:12px auto 30px}
+.face{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;justify-content:center;min-height:220px;margin:12px auto 22px}
 .face .term{justify-content:center}
 .face .term h2{font-size:48px}
 .face .art{width:min(340px,100%);border-radius:14px;margin-block:5px}
@@ -186,6 +205,25 @@ input[type=checkbox]{accent-color:var(--purple);width:17px;height:17px;flex:none
  .content{width:78%}#filter{max-width:45%}
 }
 @media(max-width:600px){
+ .counters{gap:7px}
+ .counter{padding:10px 3px;text-align:center;grid-template-columns:1fr;font-size:13px;border-radius:12px}
+ .counter b{grid-column:1;grid-row:2;font-size:23px;margin-top:2px}
+ .counter small{display:none}
+ #review .title{margin:2px 0 15px}
+ .progressRow,.progressRow button{font-size:12px;margin-inline:0}
+ .progressRow{margin-block:11px 14px}
+ .face{margin:8px auto 16px;gap:10px;min-height:180px}
+ .face .art{max-width:245px}
+ .face .term h2{font-size:34px}
+ .face p{font-size:14px}
+ .entry .due{gap:5px}
+ .entry .stage{font-size:11px;padding:2px 5px}
+ .filters button{font-size:13px;padding:7px 8px}
+ .filters>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ .filters button{grid-column:span 2;padding-inline:2px;gap:4px}
+ .filters button:nth-child(-n+2){grid-column:span 3}
+ #limits .row{gap:8px}
+ #limits button{padding:11px 13px;font-size:14px}
  .wrap{width:92%}main{padding:16px 0 35px}.top{padding:0 3px}nav{justify-content:space-between;gap:0}nav a{gap:5px;font-size:13px}nav svg{width:17px}.tools{gap:5px}#streak{font-size:13px}
  .hero{padding:25px 16px 19px;border-radius:19px}.hero::before{background-size:auto 84%;background-position:left top;width:65%}
  .hero::after{background:linear-gradient(0deg,#f0ebff 17%,#f0ebffbf 38%,transparent 75%),linear-gradient(100deg,#f0ebff 28%,#efeafa70 70%,transparent)}

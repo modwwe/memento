@@ -8,11 +8,23 @@ Memento giúp người học tra từ Anh–Việt, chọn nhóm nghĩa và ôn 
 
 1. Tra **light**. “Ánh sáng”, “nhẹ” và “thắp sáng” có hình và lịch ôn riêng. Các bản dịch gần nhau như “nhẹ, nhẹ cân” nằm trên cùng một thẻ.
 2. Bấm **Thêm vào bộ nhớ** ở nghĩa bạn muốn học. Bấm bút chì nếu muốn sửa nội dung, ví dụ hoặc chọn hình. **Gộp thêm** cho phép ghép nhiều nhóm cùng từ loại. Khi không tìm thấy từ, bạn có thể tự tạo thẻ.
-3. Vào **Ôn tập**. Tự nhớ đáp án trước khi lật thẻ bằng phím cách. Dùng phím 1, 2, 3 hoặc 4 tương ứng với Quên, Khó, Nhớ hoặc Dễ. Chọn Quên nếu trả lời sai. FSRS tính thời điểm ôn tiếp theo theo từng thẻ.
+3. Vào **Ôn tập**. Tự nhớ đáp án trước khi lật thẻ bằng phím cách. Dùng phím 1, 2, 3 hoặc 4 tương ứng với Quên, Khó, Nhớ hoặc Dễ. Chọn Quên nếu trả lời sai.
 4. Trong **Cài đặt**, chọn giọng Mỹ hoặc Anh và bật tự đọc nếu muốn. Trình duyệt sử dụng giọng có trên thiết bị. Một số giọng có thể cần mạng.
 5. Dùng **Xuất bộ nhớ** để sao lưu thẻ và tiến độ vào JSON. **Nhập bộ nhớ** ghép thẻ theo từ, từ loại và nghĩa, giữ lần ôn gần hơn khi trùng.
 
 Bộ nhớ, từ vừa tra và cài đặt được lưu trong localStorage của trình duyệt. Dữ liệu học không được đẩy lên kho GitHub. Không có đồng bộ tài khoản. Xóa dữ liệu trang, đổi trình duyệt hoặc đóng phiên ẩn danh có thể làm mất thẻ nếu chưa xuất bản sao.
+
+## Hàng đợi hôm nay
+
+Mở **Bộ nhớ → Hôm nay** để xem thứ tự thẻ. Memento xếp thẻ theo thời gian hẹn từ sớm đến muộn, giữ thứ tự cũ khi trùng giờ và luôn hiện thẻ đầu hàng. Sau mỗi lần chấm, Memento tính giờ hẹn mới và xếp lại. Nếu thẻ đầu tiên hẹn vào cuối ngày học, bạn có thể học ngay. Nếu chỉ còn một thẻ và bạn tiếp tục chọn Khó, thẻ đó có thể hiện lại liên tiếp.
+
+Ngày học mới bắt đầu lúc **04:00 theo giờ thiết bị**. Các thẻ hẹn từ mốc này trở đi sẽ chờ đúng ngày học. Ba số trên màn hình Ôn tập cho biết số thẻ còn lại trong cùng một hàng.
+
+- **New** gồm thẻ chưa học trong hạn mức. Mặc định là 20 thẻ mới mỗi ngày. Bấm **Ôn tập → Giới hạn New** hoặc vào **Cài đặt** để đổi. Đặt 0 để tạm dừng thẻ mới. Bạn vẫn có thể lưu thêm thẻ. Chỉ lần chấm đầu tiên của một thẻ mới được tính vào hạn mức. Hoàn tác trả lại lượt đó.
+- **Studying** gồm thẻ đang học hoặc đang học lại. Các bước học là 1 và 10 phút. Khi quên một thẻ Review, bạn học lại sau 10 phút hoặc sớm hơn nếu thẻ đã lên đầu hàng.
+- **Review** gồm thẻ đã qua bước học và đến ngày ôn. Chọn Nhớ ở bước học cuối để chuyển sang ngày học tiếp theo, hoặc chọn Dễ khi học thẻ mới để chuyển sang 4 ngày sau. Các lần ôn sau dùng FSRS. Studying và Review đều không giới hạn số lượt.
+
+Tệp sao lưu lưu cả hạn mức và số thẻ mới đã học trong ngày. Khi nhập vào bộ nhớ đang có thẻ, Memento giữ cài đặt hiện tại. Một số thẻ từng học nhiều lần ở phiên bản cũ không có ngày học đầu tiên nên bộ đếm New có thể thiếu lượt trong ngày nâng cấp.
 
 ## Kho từ hoạt động thế nào
 
@@ -34,6 +46,6 @@ Bộ nhớ, từ vừa tra và cài đặt được lưu trong localStorage củ
 Mã web tĩnh chạy trực tiếp trên GitHub Pages từ thư mục gốc nhánh main. Để chạy cục bộ, mở terminal tại thư mục dự án, chạy `python -m http.server 8926 --bind 127.0.0.1` và truy cập [localhost](http://127.0.0.1:8926/). Mở trực tiếp bằng file:// sẽ chặn tải mô-đun và dữ liệu.
 
 - Kiểm thử logic bằng Node.js 24 với `node --test tests/*.test.mjs`.
-- Kiểm thử giao diện cần Chrome, Playwright và máy chủ cục bộ. Chạy `node tests/browser.cjs` hoặc truyền URL vào cuối lệnh để thử bản đã đăng. Mỗi lượt dùng ngữ cảnh trình duyệt riêng.
+- Kiểm thử giao diện cần Chrome, Playwright và máy chủ cục bộ. Chạy `node tests/browser.cjs` và `node tests/queue-browser.cjs` hoặc truyền URL vào cuối lệnh để thử bản đã đăng. Mỗi lượt dùng ngữ cảnh trình duyệt riêng. Bài kiểm thử hàng đợi dùng 23 thẻ giả lập và đồng hồ của trang kiểm thử.
 - Để cập nhật từ điển, lấy [tệp JSONL nén](https://kaikki.org/viwiktionary/raw-wiktextract-data.jsonl.gz) rồi chạy `node tools/build.mjs đường-dẫn-đến-tệp.gz`. Kiểm tra lại số lượng từ và chạy test sau khi cập nhật.
 - Để tạo lại các bảng ảnh, giải nén hai gói npm nêu trên thành `emojibase-data/package` và `fluent-emoji-3d/package` trong cùng thư mục. Với sharp có sẵn, chạy `node tools/art.cjs đường-dẫn-thư-mục`. Trang đã có sẵn tất cả tệp cần chạy.
